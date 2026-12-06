@@ -1,0 +1,105 @@
+$primary: #0066FF;
+$primary-fg: #fff;
+$link-color: #0f172a;
+$mainmenu_bg: #070e1b;
+$mainmenu_fg: #ffffff;
+$logo: "../pics/unifix/logo-navbar.png";
+$logo_reduced: "../pics/unifix/logo-icon.png";
+$logo-light: "../pics/unifix/logo-navbar.png";
+$logo-light-reduced: "../pics/unifix/logo-icon.png";
+$logo-dark: "../pics/unifix/logo-navbar.png";
+$logo-dark-reduced: "../pics/unifix/logo-icon.png";
+$logo-light-login: "../pics/unifix/logo-login.png";
+$logo-dark-login: "../pics/unifix/logo-login.png";
+
+@import "../includes/palette_light";
+
+:root {
+    --unifix-primary: #0066FF;
+    --unifix-secondary: #0ea5e9;
+    --unifix-dark: #070e1b;
+    --unifix-surface: #0f172a;
+    --unifix-accent: #38bdf8;
+}
+
+.page .glpi-logo,
+.navbar-brand .glpi-logo {
+   background: url("../pics/unifix/logo-navbar.png") no-repeat center center !important;
+   background-size: contain !important;
+   width: 140px !important;
+   height: 44px !important;
+   border-radius: 0;
+}
+
+.page-anonymous {
+   .glpi-logo {
+      background: url("../pics/unifix/logo-login.png") no-repeat center center !important;
+      background-size: contain !important;
+      display: block;
+      width: 300px !important;
+      height: 96px !important;
+      margin: 0 auto;
+      filter: none;
+      content: none;
+   }
+}
+
+body.welcome-anonymous,
+body.welcome-anonymous .page-anonymous {
+    background: linear-gradient(160deg, #ffffff 0%, #eef4fd 55%, #e2ecfb 100%) !important;
+}
+
+.page-anonymous .card {
+   border: 1px solid #dbeafe;
+   box-shadow: 0 10px 30px rgba(7, 14, 27, 0.08);
+}
+
+/* --- Login box más ajustado --- */
+.page-anonymous .container-tight {
+   max-width: 28rem !important;
+}
+.page-anonymous .card .card-body {
+   padding: 1.15rem 1.25rem;
+}
+
+/* --- Login card alineado --- */
+.page-anonymous .card .row {
+   display: block;
+}
+.page-anonymous .card .row > div {
+   width: 100% !important;
+}
+.page-anonymous .card .col-auto {
+   margin-top: 1rem;
+   border-top: 1px solid #e2e8f0;
+}
+.page-anonymous .card .rich_text_container {
+   color: #3f4b60;
+   font-size: 0.95rem;
+   margin: 0 auto;
+}
+
+/* --- Labels login --- */
+.page-anonymous .card .form-label.fw-bold { color: #0f172a; }
+
+body.navbar-collapsed {
+   .navbar-brand .glpi-logo {
+      background: url("../pics/unifix/logo-icon.png") no-repeat center center !important;
+      background-size: contain !important;
+      width: 40px !important;
+      height: 40px !important;
+   }
+}
+
+.main-header, .topbar, header.app-header {
+    border-bottom: 2px solid var(--unifix-primary);
+}
+
+.btn-primary, .badge-primary, .nav-pills .nav-link.active {
+    background-color: var(--unifix-primary) !important;
+    border-color: var(--unifix-primary) !important;
+}
+
+.btn-outline-secondary:hover, a:hover { color: var(--unifix-primary); }
+
+

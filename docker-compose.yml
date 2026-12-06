@@ -1,0 +1,131 @@
+services:
+  postgres-server:
+    image: postgres:15-alpine
+    container_name: postgres-server
+    restart: unless-stopped
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_DB: zabbix
+    networks:
+      - monitoring-net
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    container_name: zabbix-server
+    restart: unless-stopped
+    ports:
+      - "10051:10051"
+    environment:
+      DB_SERVER_HOST: postgres-server
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_DB: zabbix
+    depends_on:
+      - postgres-server
+    networks:
+      - monitoring-net
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    container_name: zabbix-web
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: postgres-server
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_DB: zabbix
+    depends_on:
+      - postgres-server
+      - zabbix-server
+    networks:
+      - monitoring-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=CHANGE_ME
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app
+    depends_on:
+      - zabbix-web
+    networks:
+      - monitoring-net
+
+  glpi-db:
+    image: mariadb:10.11
+    container_name: glpi-mariadb
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "CHANGE_ME"
+      MYSQL_DATABASE: glpidb
+      MYSQL_USER: glpi_user
+      MYSQL_PASSWORD: "CHANGE_ME"
+    volumes:
+      - glpi_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - monitoring-net
+
+  glpi-app:
+    image: glpi/glpi:10.0.28
+    container_name: glpi-app
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      glpi-db:
+        condition: service_healthy
+    environment:
+      TIMEZONE: America/Santiago
+      GLPI_DB_HOST: glpi-mariadb
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpidb
+      GLPI_DB_USER: glpi_user
+      GLPI_DB_PASSWORD: "CHANGE_ME"
+      GLPI_SKIP_AUTOINSTALL: "false"
+      GLPI_SKIP_AUTOUPDATE: "false"
+    volumes:
+      - glpi_config:/var/glpi/config
+      - glpi_files:/var/glpi/files
+      - glpi_logs:/var/glpi/logs
+      - glpi_marketplace:/var/www/glpi/marketplace
+      - ./glpi/branding:/var/www/glpi/pics/unifix:ro
+      - ./glpi/custom_css/unifix.scss:/var/www/glpi/css/palettes/unifix.scss:ro
+      - ./glpi/custom_css/head.html.twig:/var/www/glpi/templates/layout/parts/head.html.twig:ro
+      - ./glpi/custom_css/Html.php:/var/www/glpi/src/Html.php:ro
+      - ./glpi/custom_css/page_card_notlogged.html.twig:/var/www/glpi/templates/layout/page_card_notlogged.html.twig:ro
+      - ./glpi/custom_css/login.php:/var/www/glpi/front/login.php:ro
+      - ./glpi/custom_css/login.html.twig:/var/www/glpi/templates/pages/login.html.twig:ro
+      - ./glpi/branding/favicon.ico:/var/www/glpi/pics/favicon.ico:ro
+    networks:
+      - monitoring-net
+
+volumes:
+  pg_data:
+  grafana_data:
+  glpi_db_data:
+  glpi_config:
+  glpi_files:
+  glpi_logs:
+  glpi_marketplace:
+
+networks:
+  monitoring-net:
+    driver: bridge
